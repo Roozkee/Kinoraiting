@@ -4,7 +4,7 @@
   "Марина",
   "Олег"
  ],
- "namesUpd": 0,
+ "namesUpd": 1797586916399,
  "films": [
   {
    "id": "mxnfchfimjv2q",
@@ -29,7 +29,7 @@
     8,
     10
    ],
-   "upd": 0
+   "upd": 1797586916399
   },
   {
    "id": "mxng3d40mmkey",
@@ -54,7 +54,7 @@
     7.5,
     8
    ],
-   "upd": 0
+   "upd": 1797586916399
   },
   {
    "id": "mxng49veg8cvr",
@@ -78,7 +78,7 @@
     5,
     6.5
    ],
-   "upd": 0
+   "upd": 1797586916399
   },
   {
    "id": "mxng4w6y916i9",
@@ -103,51 +103,12 @@
     5.5,
     8
    ],
-   "upd": 0
-  },
-  {
-   "id": "mxsrceeao95vh",
-   "added": "2026-12-18T09:00:08.290Z",
-   "title": "Собиратель душ",
-   "origTitle": "Longlegs",
-   "year": "2023",
-   "url": "https://www.kinopoisk.ru/film/5212124/",
-   "poster": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4716873/8d783e98-3682-46f3-8c19-6ff970d20b2c/600x900",
-   "kp": 5.9,
-   "imdb": 6.5,
-   "imdbId": "tt23468450",
-   "genres": [
-    "триллер",
-    "детектив",
-    "ужасы"
-   ],
-   "picker": 0,
-   "date": "2026-12-15",
-   "scores": [
-    9,
-    8.5,
-    7.5
-   ],
-   "upd": 0
+   "upd": 1797586916399
   }
  ],
- "next": {
-  "title": "Паразиты",
-  "origTitle": "Gisaengchung",
-  "year": "2019",
-  "url": "https://www.kinopoisk.ru/film/1043758/",
-  "poster": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/aae3a928-6465-4bed-9af4-16929a44fd79/600x900",
-  "kp": 8.1,
-  "imdb": 8.5,
-  "imdbId": "tt6751668",
-  "genres": [
-   "драма",
-   "триллер",
-   "комедия"
-  ],
-  "picker": 1,
-  "date": "2026-12-21"
- },
- "nextUpd": 1797585886343,
- "deleted": {}
+ "next": null,
+ "nextUpd": 1797586916399,
+ "deleted": {
+  "mxsrceeao95vh": 1797586916399
+ }
 }
