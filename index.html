@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Наш кинорейтинг</title>
+<style>
+:root{
+  --bg:#0d0e12;--card:#161821;--card2:#1d202b;--line:#2a2e3c;--text:#ecedf2;--muted:#8b90a3;
+  --gold:#f2b84b;--silver:#c9d1dc;--bronze:#d08a5a;
+  --p0:#6ea8fe;--p1:#f58fb5;--p2:#5fd9b3;
+  --good:#4ade80;--mid:#f2b84b;--bad:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh;
+  background:radial-gradient(1100px 600px at 15% -10%,#3a245a40,transparent),radial-gradient(900px 500px at 100% 0,#1d4a5a33,transparent),var(--bg)}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+h1{margin:0;font-size:30px;letter-spacing:.2px}
+h1 span{color:var(--gold)}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.sync{font-size:12.5px;color:var(--muted);margin-top:2px}
+.sync.ok{color:var(--good)}.sync.err{color:var(--bad)}.sync.busy{color:var(--gold)}
+.spacer{flex:1}
+button{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;transition:.15s}
+button:hover{border-color:#454b60}
+button.primary{background:var(--gold);color:#1d1606;border-color:var(--gold);font-weight:600}
+button.primary:hover{filter:brightness(1.08)}
+button.danger{color:var(--bad)}
+button.icon{padding:6px 9px;border-radius:8px;background:transparent;border-color:transparent;color:var(--muted)}
+button.icon:hover{background:var(--card2);color:var(--text);border-color:var(--line)}
+input,select{background:#0f1117;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
+input:disabled{opacity:.5}
+.search{max-width:260px}
+
+/* Next film */
+.next{display:flex;gap:20px;align-items:center;background:linear-gradient(110deg,#2a2210 0%,var(--card) 55%);border:1px solid #5a4720;border-radius:18px;padding:18px;margin-bottom:22px}
+.next .pst{width:112px;flex:none;box-shadow:0 8px 30px #0008}
+.next .lbl{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
+.next .t{font-size:26px;font-weight:800;line-height:1.15;margin:4px 0 2px;text-decoration:none;display:inline-block}
+.next a.t:hover{color:var(--gold)}
+.next .y{color:var(--muted);font-size:14px}
+.next .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.next.empty{background:var(--card);border-style:dashed;border-color:var(--line);justify-content:space-between;flex-wrap:wrap}
+.next.empty .t{font-size:18px;color:var(--muted);font-weight:600}
+
+/* Podium */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:18px;align-items:end;margin:8px 0 30px}
+.pod{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:14px;position:relative;overflow:hidden}
+.pod::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 160px at 0 0,var(--c),transparent 70%);opacity:.13;pointer-events:none}
+.pod.r1{--c:var(--gold);padding:18px;border-color:#6b5524}
+.pod.r2{--c:var(--silver)}
+.pod.r3{--c:var(--bronze)}
+.pod .pst{width:92px;flex:none}
+.pod.r1 .pst{width:118px}
+.pod .medal{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1b1407;background:var(--c);box-shadow:0 0 18px var(--c);margin-bottom:8px}
+.pod .t{font-weight:700;font-size:17px;line-height:1.25}
+.pod.r1 .t{font-size:20px}
+.pod .y{color:var(--muted);font-size:13px}
+.pod .big{font-size:30px;font-weight:800;margin-top:8px;color:var(--c)}
+.pod.r1 .big{font-size:38px}
+.pod .big small{font-size:14px;color:var(--muted);font-weight:500}
+.pod.empty{opacity:.35;justify-content:center;align-items:center;min-height:120px;color:var(--muted)}
+
+/* Poster */
+.pst{aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#2b2f3d,#1a1c25);position:relative;display:block}
+.pst img{width:100%;height:100%;object-fit:cover;display:block}
+.pst .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:700;color:#4a5068}
+.pst img+.ph{display:none}
+
+/* Table */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);background:#13151d;white-space:nowrap}
+th.c,td.c{text-align:center}
+td{padding:10px;border-bottom:1px solid #20232e;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:#1a1d27}
+tr.pending td{opacity:.85}
+.rank{font-size:20px;font-weight:800;color:var(--muted);width:46px;text-align:center}
+.rank.g1{color:var(--gold)}.rank.g2{color:var(--silver)}.rank.g3{color:var(--bronze)}
+.film{display:flex;gap:12px;align-items:center;min-width:260px}
+.film .pst{width:46px;flex:none;border-radius:6px}
+.film .pst .ph{font-size:16px}
+.film .t{font-weight:600;text-decoration:none}
+.film .t:hover{color:var(--gold)}
+.film .meta{color:var(--muted);font-size:12.5px}
+.badges{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;text-decoration:none;white-space:nowrap}
+.b-kp{background:#ff660022;color:#ff8a3d;border:1px solid #ff660055}
+.b-imdb{background:#f5c51822;color:#f5c518;border:1px solid #f5c51855}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:999px;background:#ffffff0a;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pc);flex:none}
+.score{width:64px;text-align:center;font-weight:700;font-size:16px;padding:6px 4px;border-color:transparent;background:#ffffff08;color:var(--pc)}
+.score:hover{border-color:var(--line)}
+.score::placeholder{color:#4a4f62;font-weight:400}
+.score-ro{font-weight:700;font-size:16px;color:var(--pc)}
+th .dot{display:inline-block;margin-right:6px;vertical-align:middle}
+.total{min-width:120px}
+.total .n{font-size:22px;font-weight:800}
+.total .n small{font-size:12px;color:var(--muted);font-weight:500}
+.bar{height:5px;border-radius:3px;background:#262a36;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+.wait{font-size:12px;color:var(--muted)}
+.empty-state{padding:60px 20px;text-align:center;color:var(--muted)}
+.empty-state b{display:block;font-size:20px;color:var(--text);margin-bottom:6px}
+body.ro .edit-only{display:none!important}
+
+/* People */
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:34px 0 12px;font-weight:600}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.person{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;border-top:3px solid var(--pc)}
+.person .nm{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+.person .row{display:flex;justify-content:space-between;color:var(--muted);font-size:13.5px;margin-top:6px}
+.person .row b{color:var(--text)}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;background:#ffffff10;color:var(--muted);margin-left:auto;font-weight:500}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:26px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.stat .v{font-size:24px;font-weight:800}
+.stat .l{font-size:12.5px;color:var(--muted)}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:#05060aCC;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:10;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.dialog{background:var(--card);border:1px solid var(--line);border-radius:18px;width:100%;max-width:720px;padding:22px}
+.dialog h3{margin:0 0 14px;font-size:20px}
+.dialog h4{margin:0 0 8px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .full{grid-column:1/-1}
+label{font-size:12.5px;color:var(--muted);display:block;margin-bottom:4px}
+.row2{display:flex;gap:8px}
+.row2 input{flex:1}
+.hint{font-size:13px;color:var(--muted);margin:8px 0}
+.hint ol{margin:4px 0;padding-left:20px}
+.err{color:var(--bad)}
+.results{display:grid;gap:6px;margin:8px 0 4px;max-height:300px;overflow:auto}
+.res{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.res:hover{background:var(--card2);border-color:var(--line)}
+.res .pst{width:36px;flex:none;border-radius:5px}
+.res .pst .ph{font-size:13px}
+.edit-top{display:flex;gap:16px;margin-top:14px}
+.edit-top .pst{width:110px;flex:none}
+.edit-top .grid{flex:1}
+.foot{display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap}
+.sep{height:1px;background:var(--line);margin:16px 0}
+@media (max-width:760px){
+  .podium{grid-template-columns:1fr}
+  .pod.r1{order:-1}
+  .grid{grid-template-columns:1fr}
+  .edit-top{flex-direction:column}
+}
+@media (max-width:560px){.next{flex-direction:column;align-items:flex-start}.next .t{font-size:22px}.search{max-width:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="nojs" style="background:#f8717122;border:1px solid #f87171;color:#fecaca;border-radius:12px;padding:12px 16px;margin-bottom:18px">
+    Кнопки не работают: файл открыт в режиме просмотра, где скрипты отключены (так открывают HTML «Файлы», Telegram и Почта на iPhone).
+    Откройте файл в настоящем браузере: на компьютере двойным щелчком, на телефоне — по веб-ссылке.
+  </div>
+  <header>
+    <div>
+      <h1>🎬 Наш <span>кинорейтинг</span></h1>
+      <div class="sub" id="sub"></div>
+      <div class="sync" id="sync"></div>
+    </div>
+    <div class="spacer"></div>
+    <input class="search" id="filter" placeholder="Поиск по таблице…">
+    <button class="primary edit-only" id="addBtn">+ Добавить фильм</button>
+    <button id="setBtn" title="Настройки">⚙</button>
+  </header>
+
+  <section id="next"></section>
+  <div class="summary" id="summary"></div>
+  <div class="podium" id="podium"></div>
+
+  <div class="panel"><div class="tablewrap"><table>
+    <thead><tr id="thead"></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div></div>
+
+  <h2>Участники</h2>
+  <div class="people" id="people"></div>
+</div>
+
+<!-- Add / edit film -->
+<div class="modal" id="filmModal"><div class="dialog">
+  <h3 id="fmTitle">Добавить фильм</h3>
+  <label>Ссылка на Кинопоиск / IMDb или название фильма</label>
+  <div class="row2">
+    <input id="q" placeholder="https://www.kinopoisk.ru/film/326/ или «Побег из Шоушенка»">
+    <button id="findBtn">Найти</button>
+  </div>
+  <div id="results" class="results"></div>
+
+  <div class="edit-top">
+    <div class="pst" id="fPrev"><div class="ph">?</div></div>
+    <div class="grid">
+      <div class="full"><label>Название</label><input id="f-title"></div>
+      <div><label>Оригинальное название</label><input id="f-orig"></div>
+      <div><label>Год</label><input id="f-year" type="number" min="1890" max="2100"></div>
+      <div class="full"><label>Ссылка на страницу фильма</label><input id="f-url" placeholder="https://www.kinopoisk.ru/film/…"></div>
+      <div class="full"><label>Ссылка на постер</label><input id="f-poster" placeholder="https://…jpg"></div>
+      <div><label>Рейтинг Кинопоиска</label><input id="f-kp" type="number" step="0.1" min="0" max="10"></div>
+      <div><label>Рейтинг IMDb</label><input id="f-imdb" type="number" step="0.1" min="0" max="10"></div>
+      <div><label>ID IMDb (tt…)</label><input id="f-imdbid" placeholder="tt0111161"></div>
+      <div><label>Жанры</label><input id="f-genres" placeholder="драма, криминал"></div>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <div class="grid">
+    <div><label>Кто выбрал</label><select id="f-picker"></select></div>
+    <div><label id="dateLabel">Дата просмотра</label><input id="f-date" type="date"></div>
+  </div>
+  <div class="grid" id="f-scores" style="grid-template-columns:repeat(3,1fr);margin-top:12px"></div>
+  <div class="foot">
+    <button class="danger" id="delBtn">Удалить</button>
+    <div class="spacer"></div>
+    <button id="cancelBtn">Отмена</button>
+    <button class="primary" id="saveBtn">Сохранить</button>
+  </div>
+</div></div>
+
+<!-- Settings -->
+<div class="modal" id="setModal"><div class="dialog">
+  <h3>Настройки</h3>
+
+  <h4>Совместное редактирование через GitHub</h4>
+  <div class="grid">
+    <div><label>Репозиторий (владелец/имя)</label><input id="repo" placeholder="oleg/kino"></div>
+    <div><label>Токен доступа GitHub</label><input id="token" type="password" placeholder="github_pat_…" autocomplete="off"></div>
+  </div>
+  <div class="hint">С токеном можно редактировать, без него вы видите таблицу только для просмотра. Токен хранится лишь в этом браузере и в данные не попадает.</div>
+
+  <div class="sep"></div>
+  <h4>Участники</h4>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+    <div><input id="n0"></div>
+    <div><input id="n1"></div>
+    <div><input id="n2"></div>
+  </div>
+
+  <div class="sep"></div>
+  <label>API-ключ kinopoisk.dev (постеры и рейтинги КП/IMDb)</label>
+  <input id="apiKey" placeholder="XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX">
+  <div class="hint">Бесплатный ключ выдаёт Telegram-бот <b>@kinopoiskdev_bot</b> (200 запросов в сутки). Ключ хранится только в этом браузере. Без ключа поля фильма можно заполнять вручную.</div>
+  <label>Адрес API</label>
+  <input id="apiBase">
+
+  <div class="sep"></div>
+  <div class="hint">Резервная копия: файл со всеми фильмами и оценками. Его же можно положить в репозиторий под именем <b>data.json</b>.</div>
+  <div class="foot" style="margin-top:8px">
+    <button id="expBtn">⬇ Сохранить данные (JSON)</button>
+    <button id="impBtn" class="edit-only">⬆ Загрузить данные</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+  </div>
+  <div class="foot">
+    <button class="danger edit-only" id="wipeBtn">Очистить всё</button>
+    <div class="spacer"></div>
+    <button id="setCancel">Отмена</button>
+    <button class="primary" id="setSave">Сохранить</button>
+  </div>
+</div></div>
+
+<script>
+document.getElementById('nojs').remove();
+
+/* ---------- helpers ---------- */
+const LS = 'kinorating.v1', LSC = 'kinorating.cfg';
+const $ = s => document.querySelector(s);
+const nz = (v, d) => (v === null || v === undefined) ? d : v;
+const esc = s => String(nz(s, '')).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = v => (v === null || v === undefined || v === '' || isNaN(v)) ? '—' : String(Math.round(v * 10) / 10).replace('.', ',');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const safeUrl = u => /^https:\/\//i.test(String(u || '')) ? String(u) : '';
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const ruDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : ''; };
+const PC = ['var(--p0)', 'var(--p1)', 'var(--p2)'];
+const has = v => v !== null && v !== undefined && v !== '' && !isNaN(v);
+const isFull = f => f.scores.every(has);
+const total = f => f.scores.reduce((a, v) => a + (has(v) ? +v : 0), 0);
+const totColor = t => t >= 24 ? 'var(--good)' : t >= 18 ? 'var(--mid)' : 'var(--bad)';
+function plural(n, a, b, c) { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; }
+function readLS(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function writeLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+/* ---------- state ---------- */
+// CFG: personal settings of this browser (never shared). S: the shared table.
+let CFG = loadCfg();
+let S = normalize(readLS(LS) || {});
+let filter = '', editingId = null, editMode = 'film', pendingRender = false, loaded = false;
+
+function loadCfg() {
+  const c = readLS(LSC) || {}, old = readLS(LS) || {};
+  return { apiKey: c.apiKey || old.apiKey || '', apiBase: c.apiBase || old.apiBase || 'https://api.kinopoisk.dev', repo: c.repo || '', token: c.token || '' };
+}
+function saveCfg() { writeLS(LSC, CFG); }
+function normalize(s) {
+  s = s || {};
+  return {
+    names: Array.isArray(s.names) && s.names.length === 3 ? s.names.map(String) : ['Участник 1', 'Участник 2', 'Участник 3'],
+    namesUpd: +s.namesUpd || 0,
+    films: (Array.isArray(s.films) ? s.films : []).filter(f => f && f.id).map(f => {
+      const c = Object.assign({}, f); delete c._rank;
+      c.upd = +f.upd || 0;
+      c.scores = (Array.isArray(f.scores) ? f.scores.slice(0, 3) : []).concat([null, null, null]).slice(0, 3);
+      return c;
+    }),
+    next: s.next && s.next.title ? s.next : null,
+    nextUpd: +s.nextUpd || 0,
+    deleted: s.deleted && typeof s.deleted === 'object' ? s.deleted : {}
+  };
+}
+const shared = () => normalize(S);
+const canon = s => JSON.stringify(Object.assign({}, s, { films: s.films.slice().sort((a, b) => a.id < b.id ? -1 : 1) }));
+
+// Merge two versions of the table: newest change of each film wins, deletions are remembered.
+function merge(R, L) {
+  const del = Object.assign({}, R.deleted);
+  Object.keys(L.deleted).forEach(k => { del[k] = Math.max(del[k] || 0, L.deleted[k]); });
+  const map = new Map();
+  R.films.concat(L.films).forEach(f => { const o = map.get(f.id); if (!o || f.upd > o.upd) map.set(f.id, f); });
+  const films = Array.from(map.values()).filter(f => !(del[f.id] !== undefined && del[f.id] >= f.upd));
+  return normalize({
+    names: L.namesUpd > R.namesUpd ? L.names : R.names, namesUpd: Math.max(L.namesUpd, R.namesUpd),
+    next: L.nextUpd > R.nextUpd ? L.next : R.next, nextUpd: Math.max(L.nextUpd, R.nextUpd),
+    films, deleted: del
+  });
+}
+
+let storageWarned = false;
+function save() {
+  const ok = writeLS(LS, shared());
+  if (SYNC() && CFG.token) { dirty = true; schedulePush(); }
+  else if (!ok && !storageWarned) { storageWarned = true; alert('Браузер не даёт сохранять данные для этого файла. Изменения пропадут после закрытия: сохраните их через ⚙ → «Сохранить данные».'); }
+}
+
+/* ---------- mode: local / GitHub editor / viewer ---------- */
+function autoRepo() {
+  const m = location.hostname.match(/^([\w-]+)\.github\.io$/i);
+  if (!m) return '';
+  const seg = location.pathname.split('/').filter(Boolean)[0];
+  return m[1] + '/' + (seg && !/\.html?$/i.test(seg) ? seg : m[1] + '.github.io');
+}
+const repo = () => (CFG.repo || autoRepo()).trim().replace(/^https:\/\/github\.com\//i, '').replace(/\/+$/, '');
+const SYNC = () => !!repo();
+const CAN_EDIT = () => !SYNC() || !!CFG.token;
+
+/* ---------- GitHub sync ---------- */
+const GH = 'https://api.github.com', FILE = 'data.json';
+let sha = null, dirty = false, pushing = false, pushTimer = null, pollTimer = null, lastErr = '';
+const stale = new Set();
+const b64e = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+const b64d = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+function ghHeaders(json) {
+  const h = { 'Accept': 'application/vnd.github+json' };
+  if (CFG.token) h.Authorization = 'Bearer ' + CFG.token;
+  if (json) h['Content-Type'] = 'application/json';
+  return h;
+}
+function ghErr(r) {
+  return new Error(r.status === 401 ? 'токен GitHub не принят' : r.status === 403 ? 'GitHub отказал: у токена нет прав на запись или исчерпан лимит запросов' : r.status === 404 ? 'репозиторий не найден или токен не даёт к нему доступа' : 'GitHub ответил ' + r.status);
+}
+async function ghGet() {
+  const r = await fetch(`${GH}/repos/${repo()}/contents/${FILE}`, { headers: ghHeaders(), cache: 'no-cache' });
+  if (r.status === 404 && CFG.token) return { sha: null, data: null };
+  if (!r.ok) throw ghErr(r);
+  const j = await r.json();
+  return { sha: j.sha, data: JSON.parse(b64d(j.content)) };
+}
+async function pull(initial) {
+  if (!SYNC()) return;
+  try {
+    let res;
+    try { res = await ghGet(); }
+    catch (e) {
+      // viewers on GitHub Pages: fall back to the published file if the API refuses
+      if (CFG.token || !autoRepo()) throw e;
+      const r = await fetch(FILE + '?t=' + Date.now(), { cache: 'no-cache' });
+      if (!r.ok) throw r.status === 404 ? new Error('в репозитории пока нет data.json') : e;
+      res = { sha: 'pages', data: await r.json() };
+    }
+    loaded = true; lastErr = '';
+    if (res.sha && res.sha !== 'pages' && (res.sha === sha || stale.has(res.sha))) { setStatus(); return; }
+    if (dirty || pushing) { setStatus(); return; }        // our push will merge it
+    if (!res.data) {                                       // no data.json in the repo yet
+      sha = null;
+      if (CAN_EDIT() && initial) { dirty = true; schedulePush(0); }
+      safeRender(); setStatus(); return;
+    }
+    const remote = normalize(res.data);
+    if (CAN_EDIT()) {
+      const merged = merge(remote, S);
+      sha = res.sha;
+      S = merged; writeLS(LS, shared());
+      if (initial && canon(merged) !== canon(remote)) { dirty = true; schedulePush(0); }
+    } else { S = remote; sha = res.sha; writeLS(LS, shared()); }
+    safeRender();
+  } catch (e) { loaded = true; lastErr = e.message; safeRender(); }
+  setStatus();
+}
+function schedulePush(ms) { clearTimeout(pushTimer); pushTimer = setTimeout(push, ms === undefined ? 800 : ms); setStatus(); }
+async function push() {
+  if (pushing || !dirty || !SYNC() || !CFG.token) return;
+  pushing = true; setStatus();
+  try {
+    let done = false;
+    for (let i = 0; i < 5 && !done; i++) {
+      const snapshot = JSON.stringify(shared(), null, 1);
+      const body = { message: 'Кинорейтинг: обновление', content: b64e(snapshot) };
+      if (sha && sha !== 'pages') body.sha = sha;
+      const r = await fetch(`${GH}/repos/${repo()}/contents/${FILE}`, { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify(body) });
+      if (r.ok) {
+        const j = await r.json();
+        if (sha) stale.add(sha);
+        sha = j.content.sha;
+        dirty = JSON.stringify(shared(), null, 1) !== snapshot;   // edits made while saving
+        lastErr = ''; done = true;
+      } else if (r.status === 409 || r.status === 422) {
+        // somebody saved in between: take their version, merge ours on top, try again
+        const res = await ghGet();
+        if (res.data) { S = merge(normalize(res.data), S); writeLS(LS, shared()); safeRender(); }
+        sha = res.sha;
+      } else throw ghErr(r);
+    }
+  } catch (e) { lastErr = e.message; }
+  pushing = false; setStatus();
+  if (dirty) schedulePush(lastErr ? 15000 : 300);
+}
+function startPoll() {
+  clearInterval(pollTimer);
+  if (SYNC()) pollTimer = setInterval(() => { if (document.visibilityState === 'visible') pull(); }, CFG.token ? 20000 : 60000);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && SYNC()) pull(); });
+function setStatus() {
+  const el = $('#sync');
+  let t = '', c = '';
+  if (!SYNC()) t = 'Локальная таблица: данные хранятся в этом браузере';
+  else if (lastErr) { t = '⚠ ' + lastErr; c = 'err'; }
+  else if (!loaded) { t = 'Загружаю общую таблицу…'; c = 'busy'; }
+  else if (!CAN_EDIT()) t = '👁 Только просмотр';
+  else if (pushing || dirty) { t = 'Сохраняю…'; c = 'busy'; }
+  else { t = '✓ Общая таблица, всё сохранено'; c = 'ok'; }
+  el.textContent = t; el.className = 'sync ' + c;
+}
+function applyMode() {
+  document.body.classList.toggle('ro', !CAN_EDIT());
+  $('#setBtn').textContent = CAN_EDIT() ? '⚙' : '🔑 Войти';
+  startPoll(); setStatus();
+}
+window.addEventListener('beforeunload', e => { if (dirty || pushing) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- ranking ---------- */
+function ranked() {
+  const arr = S.films.slice().sort((a, b) =>
+    (isFull(b) - isFull(a)) || (total(b) - total(a)) || ((+b.kp || 0) - (+a.kp || 0)) || String(a.title).localeCompare(String(b.title), 'ru'));
+  const rated = arr.filter(isFull);
+  const rank = new Map();
+  arr.forEach(f => rank.set(f.id, isFull(f) ? 1 + rated.filter(g => total(g) > total(f)).length : null));
+  return { arr, rated, rank };
+}
+
+/* ---------- render ---------- */
+function posterInner(f) {
+  const letter = esc((f.title || '?').trim().charAt(0).toUpperCase());
+  const src = safeUrl(f.poster);
+  return (src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '') + `<span class="ph">${letter}</span>`;
+}
+const poster = f => `<span class="pst">${posterInner(f)}</span>`;
+function link(f, inner, cls) {
+  const u = safeUrl(f.url);
+  return u ? `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
+}
+function badges(f) {
+  let h = '';
+  const kpUrl = safeUrl(f.url) || '#';
+  if (has(f.kp) && +f.kp > 0) h += `<a class="badge b-kp" href="${esc(kpUrl)}" target="_blank" rel="noopener" title="Рейтинг Кинопоиска">КП ${fmt(+f.kp)}</a>`;
+  if (has(f.imdb) && +f.imdb > 0) h += `<a class="badge b-imdb" href="${/^tt\d+$/.test(f.imdbId || '') ? 'https://www.imdb.com/title/' + f.imdbId + '/' : '#'}" target="_blank" rel="noopener" title="Рейтинг IMDb">IMDb ${fmt(+f.imdb)}</a>`;
+  return h;
+}
+const pickerName = p => has(p) && S.names[p] !== undefined ? S.names[p] : '';
+
+function safeRender() {
+  const a = document.activeElement;
+  const busy = document.querySelector('.modal.open') || (a && a.classList && a.classList.contains('score'));
+  if (busy) pendingRender = true; else render();
+}
+function flushRender() { if (pendingRender) { pendingRender = false; safeRender(); } }
+
+function renderNext() {
+  const n = S.next, el = $('#next');
+  if (!n) {
+    el.className = 'next empty' + (CAN_EDIT() ? '' : ' edit-only');
+    el.innerHTML = `<div><div class="lbl">Следующий фильм</div><div class="t">Пока не выбран</div></div>
+      <button class="primary edit-only" data-act="next-edit">Выбрать следующий фильм</button>`;
+    return;
+  }
+  el.className = 'next';
+  const meta = [n.year, n.origTitle && n.origTitle !== n.title ? n.origTitle : '', (n.genres || []).slice(0, 3).join(', ')].filter(Boolean).join(' · ');
+  const who = pickerName(n.picker);
+  const when = ruDate(n.date);
+  el.innerHTML = `${link(n, posterInner(n), 'pst')}
+    <div style="min-width:0">
+      <div class="lbl">Следующий фильм</div>
+      ${link(n, esc(n.title), 't')}
+      ${meta ? `<div class="y">${esc(meta)}</div>` : ''}
+      <div class="badges">${badges(n)}</div>
+      ${who || when ? `<div class="y" style="margin-top:8px">${who ? `выбор: <span style="color:${PC[n.picker]}">${esc(who)}</span>` : ''}${who && when ? ' · ' : ''}${when ? 'смотрим ' + esc(when) : ''}</div>` : ''}
+      <div class="acts edit-only">
+        <button class="primary" data-act="watched">✓ Посмотрели, ставим оценки</button>
+        <button data-act="next-edit">Изменить</button>
+        <button class="danger" data-act="next-clear">Убрать</button>
+      </div>
+    </div>`;
+}
+
+function render() {
+  const { arr: list, rated, rank } = ranked();
+  const edit = CAN_EDIT();
+
+  $('#sub').textContent = S.films.length
+    ? `${S.films.length} ${plural(S.films.length, 'фильм', 'фильма', 'фильмов')} · оценено ${rated.length}`
+    : 'Выбираем, смотрим, спорим и ставим оценки';
+
+  renderNext();
+
+  // summary
+  const avg = rated.length ? rated.reduce((a, f) => a + total(f), 0) / rated.length : null;
+  const best = rated[0];
+  const unanimous = rated.filter(f => f.scores.every(v => +v === +f.scores[0])).length;
+  const spread = rated.map(f => ({ f, d: Math.max.apply(null, f.scores.map(Number)) - Math.min.apply(null, f.scores.map(Number)) })).sort((a, b) => b.d - a.d)[0];
+  $('#summary').innerHTML = S.films.length ? `
+    <div class="stat"><div class="v">${rated.length}</div><div class="l">оценённых фильмов</div></div>
+    <div class="stat"><div class="v">${fmt(avg)}<small style="font-size:13px;color:var(--muted)"> / 30</small></div><div class="l">средний итоговый балл</div></div>
+    <div class="stat"><div class="v" style="font-size:17px;line-height:1.5">${best ? esc(best.title) : '—'}</div><div class="l">лучший фильм</div></div>
+    <div class="stat"><div class="v" style="font-size:17px;line-height:1.5">${spread && spread.d > 0 ? esc(spread.f.title) + ` <small style="color:var(--muted)">(разброс ${fmt(spread.d)})</small>` : '—'}</div><div class="l">самый спорный фильм</div></div>
+    <div class="stat"><div class="v">${unanimous}</div><div class="l">единогласных оценок</div></div>` : '';
+
+  // podium
+  const top = rated.slice(0, 3);
+  $('#podium').innerHTML = rated.length ? [1, 0, 2].map(i => {
+    const f = top[i];
+    if (!f) return `<div class="pod empty r${i + 1}">${i + 1} место свободно</div>`;
+    return `<div class="pod r${i + 1}">
+      ${link(f, posterInner(f), 'pst')}
+      <div style="min-width:0">
+        <div class="medal">${rank.get(f.id)}</div>
+        <div class="t">${esc(f.title)}</div>
+        <div class="y">${esc([f.year, f.origTitle && f.origTitle !== f.title ? f.origTitle : ''].filter(Boolean).join(' · '))}</div>
+        <div class="badges">${badges(f)}</div>
+        <div class="big">${fmt(total(f))} <small>/ 30</small></div>
+        ${pickerName(f.picker) ? `<div class="y">выбор: <span style="color:${PC[f.picker]}">${esc(pickerName(f.picker))}</span></div>` : ''}
+      </div></div>`;
+  }).join('') : '';
+
+  // table
+  $('#thead').innerHTML = `<th class="c">#</th><th>Фильм</th><th>Выбрал</th>` +
+    S.names.map((n, i) => `<th class="c"><span class="dot" style="--pc:${PC[i]}"></span>${esc(n)}</th>`).join('') +
+    `<th>Итого</th><th class="edit-only"></th>`;
+
+  const q = filter.trim().toLowerCase();
+  const rows = list.filter(f => !q || [f.title, f.origTitle, f.year, (f.genres || []).join(' '), pickerName(f.picker)].join(' ').toLowerCase().includes(q));
+  if (!S.films.length) {
+    const msg = SYNC() && !loaded ? '<b>Загружаю…</b>'
+      : edit ? '<b>Пока пусто</b>Нажмите «Добавить фильм», вставьте ссылку на Кинопоиск, и поехали.<br>Имена участников и API-ключ для постеров — в настройках ⚙.'
+      : '<b>Пока пусто</b>Здесь появятся фильмы, которые мы посмотрели.';
+    $('#tbody').innerHTML = `<tr><td colspan="8"><div class="empty-state">${msg}</div></td></tr>`;
+  } else if (!rows.length) {
+    $('#tbody').innerHTML = `<tr><td colspan="8"><div class="empty-state">Ничего не найдено</div></td></tr>`;
+  } else {
+    $('#tbody').innerHTML = rows.map(f => {
+      const t = total(f), full = isFull(f), r = rank.get(f.id);
+      const meta = [f.year, (f.genres || []).slice(0, 3).join(', ')].filter(Boolean).join(' · ');
+      return `<tr class="${full ? '' : 'pending'}">
+        <td class="rank ${r && r <= 3 ? 'g' + r : ''}">${nz(r, '·')}</td>
+        <td><div class="film">${link(f, posterInner(f), 'pst')}<div>
+          ${link(f, esc(f.title || 'Без названия'), 't')}
+          ${f.origTitle && f.origTitle !== f.title ? `<div class="meta">${esc(f.origTitle)}</div>` : ''}
+          ${meta ? `<div class="meta">${esc(meta)}</div>` : ''}
+          <div class="badges">${badges(f)}</div></div></div></td>
+        <td>${pickerName(f.picker) ? `<span class="chip" style="--pc:${PC[f.picker]}"><span class="dot"></span>${esc(pickerName(f.picker))}</span>` : '<span class="wait">—</span>'}</td>
+        ${[0, 1, 2].map(i => `<td class="c">${edit
+          ? `<input class="score" style="--pc:${PC[i]}" type="number" inputmode="decimal" min="0" max="10" step="0.5" placeholder="–" data-k="${esc(f.id)}:${i}" value="${has(f.scores[i]) ? f.scores[i] : ''}">`
+          : `<span class="score-ro" style="--pc:${PC[i]}">${has(f.scores[i]) ? fmt(+f.scores[i]) : '–'}</span>`}</td>`).join('')}
+        <td class="total">${full
+          ? `<div class="n" style="color:${totColor(t)}">${fmt(t)} <small>/ 30</small></div><div class="bar"><i style="width:${t / 30 * 100}%;background:${totColor(t)}"></i></div>`
+          : `<div class="wait">ждём оценок (${f.scores.filter(has).length}/3)</div>`}</td>
+        <td class="edit-only"><button class="icon" data-edit="${esc(f.id)}" title="Редактировать">✎</button></td></tr>`;
+    }).join('');
+  }
+
+  // people
+  $('#people').innerHTML = S.names.map((n, i) => {
+    const given = S.films.filter(f => has(f.scores[i])).map(f => +f.scores[i]);
+    const picks = S.films.filter(f => has(f.picker) && +f.picker === i);
+    const picksRated = picks.filter(isFull);
+    return { i, n, avg: given.length ? given.reduce((a, b) => a + b, 0) / given.length : null, cnt: given.length,
+      picks: picks.length, pickAvg: picksRated.length ? picksRated.reduce((a, f) => a + total(f), 0) / picksRated.length : null,
+      tens: given.filter(v => v === 10).length };
+  }).map((p, _, all) => {
+    const withAvg = all.filter(x => x.avg !== null), withPick = all.filter(x => x.pickAvg !== null);
+    const tags = [];
+    if (withAvg.length > 1 && p.avg === Math.min.apply(null, withAvg.map(x => x.avg))) tags.push('самый строгий');
+    if (withAvg.length > 1 && p.avg === Math.max.apply(null, withAvg.map(x => x.avg))) tags.push('самый добрый');
+    if (withPick.length > 1 && p.pickAvg === Math.max.apply(null, withPick.map(x => x.pickAvg))) tags.push('лучший вкус');
+    return `<div class="person" style="--pc:${PC[p.i]}">
+      <div class="nm"><span class="dot"></span>${esc(p.n)}${tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="row">Средняя оценка <b>${fmt(p.avg)}</b></div>
+      <div class="row">Оценил фильмов <b>${p.cnt}</b></div>
+      <div class="row">Выбрал фильмов <b>${p.picks}</b></div>
+      <div class="row">Средний итог его выбора <b>${p.pickAvg === null ? '—' : fmt(p.pickAvg) + ' / 30'}</b></div>
+      <div class="row">Поставил «10» <b>${p.tens}</b></div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- table interactions ---------- */
+function clampScore(v) {
+  if (v === '' || v === null || v === undefined) return null;
+  let x = parseFloat(String(v).replace(',', '.'));
+  if (isNaN(x)) return null;
+  x = Math.min(10, Math.max(0, x));
+  return Math.round(x * 2) / 2;
+}
+$('#tbody').addEventListener('change', e => {
+  const k = e.target.dataset.k; if (!k || !CAN_EDIT()) return;
+  const i = +k.slice(k.lastIndexOf(':') + 1), id = k.slice(0, k.lastIndexOf(':'));
+  const f = S.films.find(x => x.id === id); if (!f) return;
+  f.scores[i] = clampScore(e.target.value);
+  f.upd = Date.now();
+  save();
+  setTimeout(() => {
+    const a = document.activeElement, key = a && a.dataset ? a.dataset.k : null;
+    pendingRender = false; render();
+    if (key) { const el = Array.from(document.querySelectorAll('[data-k]')).find(x => x.dataset.k === key); if (el) { el.focus(); if (el.select) el.select(); } }
+  }, 0);
+});
+$('#tbody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.k) e.target.blur(); });
+$('#tbody').addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!(a && a.classList.contains('score'))) flushRender(); }, 0));
+$('#tbody').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openFilm(b.dataset.edit); });
+$('#filter').addEventListener('input', e => { filter = e.target.value; render(); });
+
+$('#next').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || !CAN_EDIT()) return;
+  const act = b.dataset.act;
+  if (act === 'next-edit') openFilm(null, 'next');
+  if (act === 'next-clear' && S.next && confirm(`Убрать «${S.next.title}» из следующего фильма?`)) {
+    S.next = null; S.nextUpd = Date.now(); save(); render();
+  }
+  if (act === 'watched' && S.next) {
+    const f = Object.assign({}, S.next, { id: uid(), added: new Date().toISOString(), date: today(), scores: [null, null, null], upd: Date.now() });
+    S.films.push(f); S.next = null; S.nextUpd = Date.now();
+    save(); render(); openFilm(f.id);
+  }
+});
+
+/* ---------- Kinopoisk API ---------- */
+async function api(path) {
+  const r = await fetch(CFG.apiBase.replace(/\/+$/, '') + path, { headers: { 'X-API-KEY': CFG.apiKey, 'accept': 'application/json' } });
+  if (r.status === 401 || r.status === 403) throw new Error('ключ API не принят (' + r.status + ')');
+  if (!r.ok) throw new Error('сервер ответил ' + r.status);
+  return r.json();
+}
+function mapMovie(m) {
+  const series = m.isSeries || /series/.test(m.type || '');
+  return {
+    title: m.name || m.alternativeName || m.enName || '',
+    origTitle: m.alternativeName || m.enName || '',
+    year: m.year || '',
+    url: m.id ? `https://www.kinopoisk.ru/${series ? 'series' : 'film'}/${m.id}/` : '',
+    poster: (m.poster && (m.poster.url || m.poster.previewUrl)) || '',
+    kp: m.rating && m.rating.kp ? Math.round(m.rating.kp * 10) / 10 : '',
+    imdb: m.rating && m.rating.imdb ? Math.round(m.rating.imdb * 10) / 10 : '',
+    imdbId: (m.externalId && m.externalId.imdb) || '',
+    genres: (m.genres || []).map(g => g.name),
+    kpId: m.id
+  };
+}
+async function lookup() {
+  const q = $('#q').value.trim(); if (!q) return;
+  const res = $('#results');
+  const kpm = q.match(/kinopoisk\.ru\/(?:film|series)\/(\d+)/) || q.match(/^(\d{2,9})$/);
+  const imm = q.match(/tt\d{5,10}/);
+  if (!CFG.apiKey) {
+    if (kpm) $('#f-url').value = /^\d+$/.test(q) ? `https://www.kinopoisk.ru/film/${q}/` : q;
+    if (imm) $('#f-imdbid').value = imm[0];
+    res.innerHTML = `<div class="hint">Чтобы постер и рейтинги подтягивались сами, укажите API-ключ Кинопоиска в настройках ⚙. Пока заполните поля ниже вручную.</div>`;
+    return;
+  }
+  res.innerHTML = '<div class="hint">Ищу…</div>';
+  try {
+    if (kpm) { fillForm(mapMovie(await api('/v1.4/movie/' + kpm[1]))); res.innerHTML = ''; return; }
+    if (imm) {
+      const d = await api('/v1.4/movie?limit=1&externalId.imdb=' + imm[0]);
+      if (!d.docs || !d.docs.length) throw new Error('по этому IMDb ID ничего не найдено');
+      fillForm(mapMovie(await api('/v1.4/movie/' + d.docs[0].id))); res.innerHTML = ''; return;
+    }
+    const d = await api('/v1.4/movie/search?page=1&limit=8&query=' + encodeURIComponent(q));
+    const docs = d.docs || [];
+    if (!docs.length) { res.innerHTML = '<div class="hint">Ничего не найдено</div>'; return; }
+    res.innerHTML = docs.map(m => {
+      const x = mapMovie(m);
+      return `<div class="res" data-kp="${esc(m.id)}">${poster(x)}<div><b>${esc(x.title)}</b> <span class="hint">${esc(x.year)}</span>
+        <div class="hint" style="margin:0">${esc(x.origTitle && x.origTitle !== x.title ? x.origTitle : '')} ${x.kp ? '· КП ' + fmt(x.kp) : ''} ${x.imdb ? '· IMDb ' + fmt(x.imdb) : ''}</div></div></div>`;
+    }).join('');
+  } catch (e) { res.innerHTML = `<div class="hint err">Не получилось: ${esc(e.message)}</div>`; }
+}
+$('#results').addEventListener('click', async e => {
+  const r = e.target.closest('[data-kp]'); if (!r) return;
+  $('#results').innerHTML = '<div class="hint">Загружаю…</div>';
+  try { fillForm(mapMovie(await api('/v1.4/movie/' + r.dataset.kp))); $('#results').innerHTML = ''; }
+  catch (err) { $('#results').innerHTML = `<div class="hint err">Не получилось: ${esc(err.message)}</div>`; }
+});
+$('#findBtn').onclick = lookup;
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') lookup(); });
+
+/* ---------- film / next-film dialog ---------- */
+function fillForm(x) {
+  $('#f-title').value = x.title || ''; $('#f-orig').value = x.origTitle || ''; $('#f-year').value = x.year || '';
+  $('#f-url').value = x.url || ''; $('#f-poster').value = x.poster || ''; $('#f-kp').value = nz(x.kp, '');
+  $('#f-imdb').value = nz(x.imdb, ''); $('#f-imdbid').value = x.imdbId || ''; $('#f-genres').value = (x.genres || []).join(', ');
+  updPrev();
+}
+function updPrev() { $('#fPrev').innerHTML = posterInner({ title: $('#f-title').value, poster: $('#f-poster').value }); }
+$('#f-poster').addEventListener('input', updPrev);
+$('#f-title').addEventListener('input', updPrev);
+
+function openFilm(id, mode) {
+  editMode = mode || 'film';
+  const isNext = editMode === 'next';
+  editingId = isNext ? null : (id || null);
+  const f = isNext ? (S.next || { picker: '', date: '' })
+    : id ? S.films.find(x => x.id === id)
+    : { scores: [null, null, null], picker: '', date: today() };
+  if (!f) return;
+  $('#fmTitle').textContent = isNext ? 'Следующий фильм' : id ? 'Редактировать фильм' : 'Добавить фильм';
+  $('#delBtn').textContent = isNext ? 'Убрать' : 'Удалить';
+  $('#delBtn').style.visibility = (isNext ? S.next : id) ? 'visible' : 'hidden';
+  $('#dateLabel').textContent = isNext ? 'Когда смотрим' : 'Дата просмотра';
+  $('#q').value = ''; $('#results').innerHTML = '';
+  fillForm(f);
+  $('#f-picker').innerHTML = `<option value="">—</option>` + S.names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+  $('#f-picker').value = has(f.picker) ? f.picker : '';
+  $('#f-date').value = f.date || '';
+  const sc = f.scores || [null, null, null];
+  $('#f-scores').style.display = isNext ? 'none' : '';
+  $('#f-scores').innerHTML = S.names.map((n, i) => `<div><label>Оценка: ${esc(n)}</label><input id="f-s${i}" type="number" inputmode="decimal" min="0" max="10" step="0.5" value="${has(sc[i]) ? sc[i] : ''}"></div>`).join('');
+  $('#filmModal').classList.add('open');
+  setTimeout(() => (id ? $('#f-title') : $('#q')).focus(), 30);
+}
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); flushRender(); }
+$('#addBtn').onclick = () => openFilm();
+$('#cancelBtn').onclick = closeModals;
+$('#saveBtn').onclick = () => {
+  const title = $('#f-title').value.trim();
+  if (!title) { $('#f-title').focus(); $('#f-title').style.borderColor = 'var(--bad)'; return; }
+  $('#f-title').style.borderColor = '';
+  const num = v => v === '' ? '' : Math.round(parseFloat(String(v).replace(',', '.')) * 10) / 10;
+  const data = {
+    title, origTitle: $('#f-orig').value.trim(), year: $('#f-year').value.trim(),
+    url: $('#f-url').value.trim(), poster: $('#f-poster').value.trim(),
+    kp: num($('#f-kp').value), imdb: num($('#f-imdb').value), imdbId: $('#f-imdbid').value.trim(),
+    genres: $('#f-genres').value.split(',').map(s => s.trim()).filter(Boolean),
+    picker: $('#f-picker').value === '' ? '' : +$('#f-picker').value,
+    date: $('#f-date').value
+  };
+  const now = Date.now();
+  if (editMode === 'next') { S.next = data; S.nextUpd = now; }
+  else {
+    data.scores = [0, 1, 2].map(i => clampScore($('#f-s' + i).value));
+    data.upd = now;
+    const f = editingId && S.films.find(x => x.id === editingId);
+    if (f) Object.assign(f, data);
+    else S.films.push(Object.assign({ id: uid(), added: new Date().toISOString() }, data));
+  }
+  save(); closeModals(); render();
+};
+$('#delBtn').onclick = () => {
+  if (editMode === 'next') {
+    if (S.next && confirm(`Убрать «${S.next.title}» из следующего фильма?`)) { S.next = null; S.nextUpd = Date.now(); save(); closeModals(); render(); }
+    return;
+  }
+  const f = S.films.find(x => x.id === editingId);
+  if (f && confirm(`Удалить «${f.title}» из рейтинга?`)) {
+    S.films = S.films.filter(x => x.id !== editingId); S.deleted[editingId] = Date.now();
+    save(); closeModals(); render();
+  }
+};
+
+/* ---------- settings ---------- */
+$('#setBtn').onclick = () => {
+  S.names.forEach((n, i) => { $('#n' + i).value = n; $('#n' + i).disabled = !CAN_EDIT(); });
+  $('#repo').value = CFG.repo; $('#repo').placeholder = autoRepo() || 'oleg/kino';
+  $('#token').value = CFG.token;
+  $('#apiKey').value = CFG.apiKey; $('#apiBase').value = CFG.apiBase;
+  $('#setModal').classList.add('open');
+};
+$('#setCancel').onclick = closeModals;
+$('#setSave').onclick = () => {
+  const before = repo() + '|' + CFG.token;
+  CFG.repo = $('#repo').value.trim();
+  CFG.token = $('#token').value.trim();
+  CFG.apiKey = $('#apiKey').value.trim();
+  CFG.apiBase = $('#apiBase').value.trim() || 'https://api.kinopoisk.dev';
+  saveCfg();
+  const changedSync = before !== repo() + '|' + CFG.token;
+  if (changedSync) { sha = null; lastErr = ''; loaded = false; stale.clear(); }
+  applyMode();
+  if (CAN_EDIT()) {
+    const names = [0, 1, 2].map(i => $('#n' + i).value.trim() || `Участник ${i + 1}`);
+    if (names.join('\n') !== S.names.join('\n')) { S.names = names; S.namesUpd = Date.now(); save(); }
+  }
+  closeModals(); render();
+  if (changedSync && SYNC()) pull(true);
+};
+$('#expBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(shared(), null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `kinorating-${today()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#impBtn').onclick = () => $('#impFile').click();
+$('#impFile').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!Array.isArray(d.films)) throw new Error('в файле нет списка фильмов');
+    if (!confirm(`Загрузить ${d.films.length} фильмов из файла? Текущая таблица будет заменена.`)) return;
+    const now = Date.now(), imp = normalize(d), del = Object.assign({}, S.deleted);
+    const ids = new Set(imp.films.map(f => f.id));
+    S.films.forEach(f => { if (!ids.has(f.id)) del[f.id] = now; });
+    imp.films.forEach(f => { f.upd = now; delete del[f.id]; });
+    if (d.apiKey && !CFG.apiKey) { CFG.apiKey = d.apiKey; saveCfg(); }
+    S = Object.assign(imp, { deleted: del, namesUpd: now, nextUpd: now });
+    save(); closeModals(); render();
+  } catch (err) { alert('Не удалось прочитать файл: ' + err.message); }
+  e.target.value = '';
+};
+$('#wipeBtn').onclick = () => {
+  if (confirm('Удалить все фильмы и оценки? Отменить будет нельзя (если нет сохранённого файла данных).')) {
+    const now = Date.now();
+    S.films.forEach(f => { S.deleted[f.id] = now; });
+    S.films = []; S.next = null; S.nextUpd = now;
+    save(); closeModals(); render();
+  }
+};
+
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) closeModals(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+
+/* ---------- start ---------- */
+applyMode();
+render();
+if (SYNC()) pull(true); else loaded = true;
+</script>
+</body>
+</html>
