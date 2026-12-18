@@ -131,8 +131,24 @@
    "upd": 1797587028803
   }
  ],
- "next": null,
- "nextUpd": 1797586916399,
+ "next": {
+  "title": "Паразиты",
+  "origTitle": "Gisaengchung",
+  "year": "2019",
+  "url": "https://www.kinopoisk.ru/film/1043758/",
+  "poster": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/aae3a928-6465-4bed-9af4-16929a44fd79/600x900",
+  "kp": 8.1,
+  "imdb": 8.5,
+  "imdbId": "tt6751668",
+  "genres": [
+   "драма",
+   "триллер",
+   "комедия"
+  ],
+  "picker": 1,
+  "date": "2026-12-21"
+ },
+ "nextUpd": 1797587046331,
  "deleted": {
   "mxsrceeao95vh": 1797586916399
  }
