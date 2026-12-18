@@ -1,0 +1,137 @@
+{
+ "names": [
+  "Даша",
+  "Марина",
+  "Олег"
+ ],
+ "namesUpd": 0,
+ "films": [
+  {
+   "id": "mxnfchfimjv2q",
+   "added": "2026-12-14T15:25:25.950Z",
+   "title": "Джентльмены",
+   "origTitle": "The Gentlemen",
+   "year": "2019",
+   "url": "https://www.kinopoisk.ru/film/1143242/",
+   "poster": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/637271d5-61b4-4e46-ac83-6d07494c7645/600x900",
+   "kp": 8.7,
+   "imdb": 7.8,
+   "imdbId": "tt8367814",
+   "genres": [
+    "криминал",
+    "комедия",
+    "боевик"
+   ],
+   "picker": 2,
+   "date": "2026-11-12",
+   "scores": [
+    10,
+    8,
+    10
+   ],
+   "upd": 0
+  },
+  {
+   "id": "mxng3d40mmkey",
+   "added": "2026-12-14T15:46:20.064Z",
+   "title": "Одиссея",
+   "origTitle": "The Odyssey",
+   "year": "2026",
+   "url": "https://www.kinopoisk.ru/film/6385370/",
+   "poster": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/b0bccf5e-1740-4c46-ae4a-3566f2710ea2/600x900",
+   "kp": 8,
+   "imdb": 8.3,
+   "imdbId": "tt33764258",
+   "genres": [
+    "фэнтези",
+    "боевик",
+    "приключения"
+   ],
+   "picker": 0,
+   "date": "2026-12-01",
+   "scores": [
+    8,
+    7.5,
+    8
+   ],
+   "upd": 0
+  },
+  {
+   "id": "mxng49veg8cvr",
+   "added": "2026-12-14T15:47:02.522Z",
+   "title": "Невезучие",
+   "origTitle": "Tais-toi!",
+   "year": "2003",
+   "url": "https://www.kinopoisk.ru/film/14287/",
+   "poster": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/ceaeeee8-0681-4f58-80d8-8ac6c05f8701/600x900",
+   "kp": 7.8,
+   "imdb": 7.1,
+   "imdbId": "tt0310203",
+   "genres": [
+    "комедия",
+    "криминал"
+   ],
+   "picker": 1,
+   "date": "2026-12-06",
+   "scores": [
+    7,
+    5,
+    6.5
+   ],
+   "upd": 0
+  },
+  {
+   "id": "mxng4w6y916i9",
+   "added": "2026-12-14T15:47:31.450Z",
+   "title": "Прочь",
+   "origTitle": "Get Out",
+   "year": "2017",
+   "url": "https://www.kinopoisk.ru/film/944708/",
+   "poster": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/c892b75a-e75a-4f9e-bda9-d4dd0538145c/600x900",
+   "kp": 7.2,
+   "imdb": 7.8,
+   "imdbId": "tt5052448",
+   "genres": [
+    "ужасы",
+    "триллер",
+    "детектив"
+   ],
+   "picker": 2,
+   "date": "2026-12-13",
+   "scores": [
+    9,
+    5.5,
+    8
+   ],
+   "upd": 0
+  },
+  {
+   "id": "mxsrceeao95vh",
+   "added": "2026-12-18T09:00:08.290Z",
+   "title": "Собиратель душ",
+   "origTitle": "Longlegs",
+   "year": "2023",
+   "url": "https://www.kinopoisk.ru/film/5212124/",
+   "poster": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4716873/8d783e98-3682-46f3-8c19-6ff970d20b2c/600x900",
+   "kp": 5.9,
+   "imdb": 6.5,
+   "imdbId": "tt23468450",
+   "genres": [
+    "триллер",
+    "детектив",
+    "ужасы"
+   ],
+   "picker": 0,
+   "date": "2026-12-15",
+   "scores": [
+    9,
+    8.5,
+    7.5
+   ],
+   "upd": 0
+  }
+ ],
+ "next": null,
+ "nextUpd": 0,
+ "deleted": {}
+}
