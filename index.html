@@ -605,9 +605,9 @@ function render() {
   }).map((p, _, all) => {
     const withAvg = all.filter(x => x.avg !== null), withPick = all.filter(x => x.pickAvg !== null);
     const tags = [];
-    if (withAvg.length > 1 && p.avg === Math.min.apply(null, withAvg.map(x => x.avg))) tags.push('самый строгий');
-    if (withAvg.length > 1 && p.avg === Math.max.apply(null, withAvg.map(x => x.avg))) tags.push('самый добрый');
-    if (withPick.length > 1 && p.pickAvg === Math.max.apply(null, withPick.map(x => x.pickAvg))) tags.push('лучший вкус');
+    if (withAvg.length > 1 && p.avg === Math.min.apply(null, withAvg.map(x => x.avg))) tags.push('Сучка');
+    if (withAvg.length > 1 && p.avg === Math.max.apply(null, withAvg.map(x => x.avg))) tags.push('Люблю все');
+    if (withPick.length > 1 && p.pickAvg === Math.max.apply(null, withPick.map(x => x.pickAvg))) tags.push('Самый крутой');
     return `<div class="person" style="--pc:${PC[p.i]}">
       <div class="nm"><span class="dot"></span>${esc(p.n)}${tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
       <div class="row">Средняя оценка <b>${fmt(p.avg)}</b></div>
