@@ -156,8 +156,25 @@
    "upd": 1798011599276
   }
  ],
- "next": null,
- "nextUpd": 1798011087244,
+ "next": {
+  "title": "Приключения Флика",
+  "origTitle": "A Bug's Life",
+  "year": "1998",
+  "url": "https://www.kinopoisk.ru/film/2356/",
+  "poster": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/4a116048-261b-4050-8ab6-bddc0f7b1e99/600x900",
+  "kp": 7.6,
+  "imdb": 7.2,
+  "imdbId": "tt0120623",
+  "genres": [
+   "мультфильм",
+   "комедия",
+   "приключения",
+   "семейный"
+  ],
+  "picker": 2,
+  "date": "2026-12-25"
+ },
+ "nextUpd": 1798023853657,
  "deleted": {
   "mxsrceeao95vh": 1797586916399
  }
